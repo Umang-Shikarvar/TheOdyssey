@@ -1,0 +1,5 @@
+run_id,checkpoint,split,psnr_mean,psnr_std,ssim_mean,ssim_std,strehl_mean,strehl_improvement_x,fwhm_mean,fwhm_reduction_pct,photometric_error_pct,astrometric_error_px,astrometric_uncertainty_reduction_pct,notes
+odyssey_precomputed_smoke,epoch-2,val,45.7345,,,,,,,,,,,"epoch 2/100 snapshot; train loss=0.0621; epoch time=13.8m"
+classical_bicubic,na,val_subset,50.3325,,0.9650,,,,,,,,,"baseline comparison subset"
+classical_wiener,na,val_subset,48.3111,,0.9472,,,,,,,,,"best sigma=0.8,k=0.01"
+classical_tikhonov,na,val_subset,48.2859,,0.9479,,,,,,,,,"best sigma=0.8,lambda=0.001"

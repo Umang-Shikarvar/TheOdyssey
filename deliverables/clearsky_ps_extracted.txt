@@ -1,0 +1,226 @@
+The ClearSky Challenge                                               Orion Astrathon - ASTRAX’26
+
+
+
+                     The ClearSky Challenge
+                    Algorithmic Mitigation of Atmospheric Turbulence
+                           in Ground-Based Optical Astronomy
+
+  Core Objective. Engineer an AI/ML pipeline capable of high-fidelity, multi-frame
+  astronomical image restoration by estimating and reversing the spatially varying Point Spread
+  Functions (PSFs) induced by severe atmospheric turbulence in ground-based observatories.
+
+
+1. Background
+
+Ground-based optical telescopes are fundamentally limited by Earth’s atmosphere. Random
+fluctuations in the atmospheric index of refraction imprint phase aberrations onto incoming
+wavefronts from distant celestial objects, reducing effective angular resolution to as little as
+5–20% of the theoretical diffraction limit. While space-based observatories such as HST
+and JWST bypass this problem entirely, their cost, smaller primary mirrors, and oversubscribed
+schedules demand robust ground-based alternatives.
+1.1. Physical Mechanism
+The atmosphere acts as a dynamic, inhomogeneous optical medium. Its degradation is modeled
+through the Coherent Transfer Function (CTF):
+
+                                         HC = AT ejP ,
+
+where AT is the telescope pupil function and P represents the accumulated atmospheric phase
+distortion. The system’s Optical Transfer Function (OTF) — the normalized autocorrelation of
+the CTF — is severely attenuated under turbulence, approaching zero at low spatial frequencies
+and effectively destroying fine structural detail.
+Key turbulence parameters include the Fried parameter r0 (spatial coherence length), the
+outer scale L0 (physical turbulence scale), and the isoplanatic angle (the sky region over
+which turbulence is approximately uniform). The total wavefront fitting error in any correction
+system scales as:
+                                    2
+                                   σfitting ∝ (dDM /r0 )5/3 .
+
+1.2. Hardware Systems and Their Residual Limitations
+Adaptive Optics (AO) hardware uses Wavefront Sensors (WFS) and Deformable Mirrors (DMs)
+to actively correct atmospheric distortions in real time. The three principal AO architectures
+differ in field-of-view coverage and residual error characteristics:
+
+     Architecture          Mechanism                     Residual Limitations
+     SCAO      (Single-    Single DM conjugated to       K-band Strehl 30–40% at best; de-
+     Conjugate AO)         one atmospheric layer         grades rapidly at shorter wavelengths
+                                                         and off-axis
+     MCAO      (Multi-     Multiple DMs conjugated to    Complex tomographic reconstruction
+     Conjugate AO)         distinct atmospheric layers   errors; spatially varying residual blur
+     GLAO (Ground-         Corrects strongest    near-   Wide field coverage but sacrifices peak
+     Layer AO)             ground turbulence             resolution; limited partial correction
+
+Even the most sophisticated hardware — including systems like the Keck KAPA upgrade with
+multi-laser tomographic reconstruction — leaves a mathematically quantifiable residual
+blur. This arises from unavoidable tomographic estimation errors, mirror fitting errors, and
+
+                                                1
+The ClearSky Challenge                                               Orion Astrathon - ASTRAX’26
+
+
+bandwidth delay errors, manifesting as a convolution of the true celestial image with a spatially
+varying PSF. Software post-processing is therefore not optional but mandatory.
+
+2. Problem Statement
+
+  Participants must develop a software pipeline that ingests sequences of raw, turbulence-
+  degraded ground-based exposures and reconstructs a single high-fidelity image approaching
+  space-based quality. This is a blind or semi-blind spatially variant deconvolution
+  problem under conditions of extreme sensor noise, high dynamic range, and temporally
+  evolving PSFs.
+
+2.1. Core Algorithmic Requirements
+1. Spatially Variant PSF Estimation. The algorithm must dynamically map a unique blur
+   kernel h(x, y) at every coordinate (x, y) across the field of view. The simplifying assumption
+   of a static, globally uniform PSF must be abandoned — it cannot account for anisoplanatic
+   off-axis errors or radially varying instrumental aberrations.
+2. Multi-Frame Image Restoration. The pipeline must exploit the temporal dimension of
+   ground-based observations. Sequences of short exposures must be combined to yield a single,
+   sharp, unified output. This modernizes classical techniques (lucky imaging, coaddition) using
+   deep learning to maximize signal-to-noise across the full dynamic range.
+3. Source Deblending and Artifact Suppression. Closely spaced celestial sources (e.g.,
+   merging galaxies, dense clusters) blurred together by turbulence must be accurately separated
+   without introducing ringing, hallucinated structures, or other high-frequency artifacts.
+4. Physics-Informed Modeling (BONUS). Purely data-driven black-box models frequently
+   hallucinate non-physical artifacts outside their training distribution. Participants are strongly
+   encouraged to embed optical physics directly into loss functions — mapping coordinate points
+   (x, y) to intensity values o(x, y) while iteratively updating atmospheric PSF parameters —
+   and to explore architectures that incorporate fluid dynamics constraints (Navier-Stokes /
+   advection-diffusion PDEs) for turbulence modeling.
+
+2.2. Recommended Architectures
+Participants may leverage and hybridize from the following approaches:
+
+• Vision Transformers (ViT/SUNet): Swin Transformer U-Nets with dense skip connections
+  excel at global context modeling critical for wide-field restoration.
+• Wavelet/Learnlet Transforms: Two-channel decomposition separating point sources
+  (stars) from extended sources (galaxies/nebulae); hybrid Learnlet + Tikhonov deconvolution
+  baselines are highly stable.
+• Probabilistic Diffusion Models: Trained by convolving clean images with known PSFs;
+  provide probabilistic uncertainty estimates alongside reconstruction.
+• Physics-Informed Neural Networks (PINNs): Embed optical propagation physics
+  and/or fluid dynamics PDEs into the training objective for generalization beyond training
+  distributions.
+
+3. Datasets and Resources
+
+
+
+
+                                                2
+The ClearSky Challenge                                               Orion Astrathon - ASTRAX’26
+
+
+3.1. Primary Astronomical Datasets
+       Dataset          Source           Resolution        Role in Challenge
+       GOODS            Subaru      8m   ∼0.8              Degraded input; representative of
+       North            Telescope                          good atmospheric seeing
+       (Ground)
+       GOODS            HST/ACS          ∼0.08             Ground truth; 10× higher resolu-
+       North                                               tion
+       (Space)
+       CANDELS          HST (F606W)      Diffraction-      Pristine cutouts artificially cor-
+                                         limited           rupted via HCIPy for training
+       COSMOS           HST + Multi-     Variable     (2   Wide-field generalization valida-
+                        obs.             deg2 )            tion across dense galaxy popula-
+                                                           tions
+       Multimodal       DESI,    SDSS,   ML-ready          100 TB repository; 120M+ galaxy
+       Universe         Gaia                               images, 5M+ spectra, 3.5M light
+                                                           curves
+
+3.2. Empirical Turbulence Datasets
+• CDnet 2014: Real outdoor turbulent video sequences for validating real-world atmospheric
+  shimmering and distortion handling.
+• OpenFOAM CFD Data: 900,000+ data points of velocity gradients and k-ω/k-ϵ turbulence
+  metrics from flat-plate and varied Reynolds number simulations; for pre-training physics
+  priors in PINN-based approaches.
+• Amateur Astronomy Videos (YouTube): Uncalibrated lunar and Jovian video sequences
+  through variable atmospheric conditions and consumer optics; stress-testing robustness to
+  stray light and chromatic aberration.
+
+3.3. Simulation Framework: HCIPy
+Because perfectly synchronized ground/space paired observations are rare, participants are
+strongly advised to use HCIPy (High Contrast Imaging for Python) for synthetic data
+generation. HCIPy provides:
+
+• Rigorous multi-layer atmospheric simulation using Kolmogorov/von Kármán phase screens
+  with Fraunhofer and Fresnel propagation.
+• Configurable turbulence parameters: Fried parameter r0 , outer scale L0 , wind velocity, and
+  Cn2 vertical profiles.
+• Integrated simulation of Shack-Hartmann/Pyramid WFS and deformable mirrors, enabling
+  realistic closed-loop AO residual generation.
+• Dynamic InfiniteAtmosphericLayer class for evolving turbulence across simulated exposure
+  sequences.
+
+4. Evaluation Metrics
+
+Submissions are scored on a hybrid matrix combining classical image quality metrics with
+astronomical fidelity standards. Scientific utility — not mere visual sharpness — is the ultimate
+criterion.
+4.1. Image Quality Metrics
+• PSNR / SSIM: Pixel-level fidelity and structural variance preservation against the space-
+  based ground truth. Competitive baselines (e.g., ASANet) achieve ∼+0.5 dB PSNR and
+  +0.02 SSIM over prior state-of-the-art; participants are expected to exceed these margins.
+
+
+
+
+                                                 3
+The ClearSky Challenge                                             Orion Astrathon - ASTRAX’26
+
+
+4.2. PSF Reconstruction Metrics
+ • Strehl Ratio: Ratio of peak reconstructed intensity to the theoretical diffraction-limited
+   peak. Target: 5×–6× improvement over the uncompensated ground image; PSF Strehl
+   error < 2% against space-based ground truth.
+ • Full-Width at Half Maximum (FWHM): Measures physical point-source sharpness.
+   Target: ≥27% FWHM reduction over standard AO-corrected images, with < 4.5%
+   deviation from the space-based ground truth.
+
+4.3. Astrophysical Utility Metrics
+ • Photometric Accuracy: Recovered encircled energy of point sources must not be artificially
+   inflated or deflated. Target: ≤4% photometric error under worst-case conditions.
+ • Astrometric Precision: Object centroid positions must not be displaced. Spatially variant
+   PSF modeling is expected to yield a ∼13% reduction in positional uncertainty versus
+   static PSF baselines.
+ • Morphological Parameter Preservation: Fine galaxy structure (spiral arms, bulges, tidal
+   tails) must be preserved without hallucination. Algorithms are benchmarked on compact
+   galaxy morphological parameter recovery as a proxy scientific test case.
+
+      Metric                     Target                         Threshold
+      Strehl Ratio Improvement   5×–6× over raw ground image    PSF error < 2%
+      FWHM Reduction             ≥ 27% over AO-corrected        Accuracy < 4.5%
+      Photometric Accuracy       Any source brightness          Error ≤ 4%
+      Astrometric Precision      Centroid shift                 ∼ 13% uncertainty reduction
+
+
+5. Expected Deliverables
+
+All submissions must include the following components to qualify for scoring and prize considera-
+tion:
+
+1. Reconstructed Image Arrays. Finalized high-resolution output images corresponding to
+   the hidden test set, formatted to the validation server’s coordinate and array specifications.
+   Edge-case pixel values must be numerically stabilized (e.g., clipping extreme log probabilities
+   to max(min(p, 1 − 10−15 ), 10−15 )).
+2. Open-Source Code Repository. Fully documented training and inference code in PyTorch,
+   JAX, or Keras. Submissions must be containerized (Docker recommended) for reproducible
+   execution. Code must be structured for independent replication by the judging panel.
+3. Pre-Trained Model Weights. Complete parameter files enabling zero-shot deployment on
+   novel observatory data without retraining.
+4. Technical Report (4–8 pages). A formal academic-style paper detailing:
+    • Mathematical formulation of the loss function, including any physics-based penalty terms
+      (PINN terms, PDE constraints).
+    • Description of the PSF estimation strategy and how spatial variance across the field is
+      handled.
+    • Data augmentation approach within HCIPy (turbulence parameter ranges, multi-layer
+      configuration).
+    • Quantitative ablation or comparison study against at least one classical baseline (e.g.,
+      Wiener filter or Tikhonov deconvolution).
+    • Computational resource profile (GPU hours, memory footprint, inference latency).
+
+
+
+
+                                               4
+

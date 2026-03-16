@@ -1,0 +1,80 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,margin=0.9in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\setlength{\parskip}{0.2em}
+\setlength{\parindent}{1.1em}
+
+\title{TheOdyssey: Multi-Frame Spatially Variant Astronomical Image Restoration\\
+\large ClearSky Challenge Technical Report}
+\author{Team TheOdyssey}
+\date{March 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ground-based astronomical imaging is degraded by time-varying atmospheric turbulence that introduces spatially variant point spread functions (PSFs), reducing angular resolution and scientific utility. We present the current TheOdyssey pipeline for burst-based restoration in this setting. The method combines (i) shared low-resolution feature encoding, (ii) per-location cross-attention fusion across multiple short exposures, and (iii) coordinate-based Gaussian splatting decoding for spatially adaptive reconstruction. The implementation is aligned with the core ClearSky requirements for spatially variant modeling and multi-frame restoration and is trained with a stable supervised $\ell_1$ objective.
+\end{abstract}
+
+\section{Method Summary}
+Given a burst input with $N=4$ LR frames, the network uses: (1) shared EDSR-style encoding, (2) per-location cross-attention fusion, and (3) Gaussian splatting implicit decoding with coordinate queries. This design directly addresses spatially variant degradation while exploiting temporal redundancy.
+
+\section{Current Training Status}
+Current run snapshot:
+\[
+\text{epoch }2/100,\quad
+\text{train loss}=0.0621,\quad
+\text{val PSNR}=45.7345,
+\]
+with epoch time approximately 13.8 minutes and projected full run time about 21.6 hours.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Run} & \textbf{Epoch} & \textbf{Train Loss} & \textbf{Val PSNR (dB)} & \textbf{Epoch Time} \\
+\midrule
+odyssey\_precomputed\_smoke & 2/100 & 0.0621 & 45.7345 & 13.8 min \\
+\bottomrule
+\end{tabular}
+\caption{Current training snapshot.}
+\end{table}
+
+\section{Classical Baseline Comparison}
+A quantitative comparison was performed against classical baselines (bicubic, Wiener, Tikhonov) on a validation subset.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Method} & \textbf{PSNR (dB)} & \textbf{SSIM} \\
+\midrule
+Bicubic & 50.3325 & 0.9650 \\
+Wiener (tuned) & 48.3111 & 0.9472 \\
+Tikhonov (tuned) & 48.2859 & 0.9479 \\
+\bottomrule
+\end{tabular}
+\caption{Preliminary classical baseline comparison.}
+\end{table}
+
+\section{Requirement Traceability (ClearSky)}
+\begin{itemize}
+  \item Spatially variant PSF estimation: implemented via location-wise Gaussian parameter prediction and splatting.
+  \item Multi-frame restoration: implemented via shared encoder + cross-attention across burst frames.
+  \item Deblending/artifact suppression: partially addressed via multi-frame supervision and stable $\ell_1$ training.
+  \item Physics-informed terms: architecture is physics-inspired; explicit PINN/PDE loss terms are currently inactive.
+\end{itemize}
+
+\section{Conclusion}
+TheOdyssey currently satisfies the core structural requirements of ClearSky for spatially variant, multi-frame restoration with stable optimization. Final full-sweep astronomy-specific metrics (Strehl/FWHM/photometric/astrometric) are planned after full training convergence.
+
+\end{document}

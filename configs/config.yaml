@@ -1,0 +1,70 @@
+train_dataset:
+  dataset:
+    name: precomputed-lrhr-burst
+    args:
+      hr_dir: /home/tejas.lohia/isro/TheOdyssey/dataset/HR
+      lr_dir: /home/tejas.lohia/isro/TheOdyssey/dataset/LR
+      split: train
+      val_ratio: 0.2
+      seed: 42
+      num_images: 4
+      sample_q: 2304
+  wrapper: null
+  batch_size: 1
+val_dataset:
+  dataset:
+    name: precomputed-lrhr-burst
+    args:
+      hr_dir: /home/tejas.lohia/isro/TheOdyssey/dataset/HR
+      lr_dir: /home/tejas.lohia/isro/TheOdyssey/dataset/LR
+      split: val
+      val_ratio: 0.2
+      seed: 42
+      num_images: 4
+      sample_q: null
+  wrapper: null
+  batch_size: 1
+data_norm:
+  inp:
+    sub:
+    - 0.5
+    div:
+    - 0.5
+  gt:
+    sub:
+    - 0.5
+    div:
+    - 0.5
+model:
+  name: multi-gaussian-splatter
+  args:
+    encoder_spec:
+      name: edsr-baseline
+      args:
+        no_upsampling: true
+        n_colors: 1
+    dec_spec:
+      name: mlp
+      args:
+        out_dim: 1
+        hidden_list:
+        - 256
+        - 256
+        - 256
+        - 256
+    kernel_size: 5
+    num_images: 4
+    num_heads: 4
+optimizer:
+  name: adam
+  args:
+    lr: 0.0001
+epoch_max: 100
+multi_step_lr:
+  milestones:
+  - 30
+  - 60
+  - 90
+  gamma: 0.5
+epoch_val: 2
+epoch_save: 10

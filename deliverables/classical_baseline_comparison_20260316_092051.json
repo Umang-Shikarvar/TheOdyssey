@@ -1,0 +1,42 @@
+{
+  "config": "configs/train/train_theodyssey_precomputed_multigaussian.yaml",
+  "num_images_total": 400,
+  "num_images_used": 12,
+  "num_tune": 3,
+  "num_eval": 9,
+  "bicubic": {
+    "psnr_mean": 50.33247629801432,
+    "psnr_std": 0.049867140339828614,
+    "ssim_mean": 0.9649629791577657,
+    "ssim_std": 0.0002161297131178797,
+    "count": 9
+  },
+  "wiener": {
+    "best_params": {
+      "sigma": 0.8,
+      "k": 0.01
+    },
+    "tune_psnr_mean": 48.317239125569664,
+    "eval": {
+      "psnr_mean": 48.31107499864366,
+      "psnr_std": 0.04118069807912922,
+      "ssim_mean": 0.9471699330541823,
+      "ssim_std": 0.00029850207523888443,
+      "count": 9
+    }
+  },
+  "tikhonov": {
+    "best_params": {
+      "sigma": 0.8,
+      "lambda": 0.001
+    },
+    "tune_psnr_mean": 48.29126739501953,
+    "eval": {
+      "psnr_mean": 48.28588358561198,
+      "psnr_std": 0.04136275156454427,
+      "ssim_mean": 0.9478682478268942,
+      "ssim_std": 0.0002995081373124504,
+      "count": 9
+    }
+  }
+}

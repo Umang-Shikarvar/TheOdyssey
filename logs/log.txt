@@ -1,0 +1,17 @@
+train dataset: size=1600
+  inp: shape=(4, 1, 300, 300)
+  coord: shape=(2304, 2)
+  cell: shape=(2304, 2)
+  gt: shape=(2304, 1)
+  scale: value=3
+val dataset: size=400
+  inp: shape=(4, 1, 300, 300)
+  coord: shape=(810000, 2)
+  cell: shape=(810000, 2)
+  gt: shape=(810000, 1)
+  scale: value=3
+model: #params=2.0M
+epoch 1/100, train: loss=0.0705, 12.1m 12.1m/20.1h
+epoch 2/100, train: loss=0.0621, val: psnr=50.8467, 13.8m 25.9m/21.6h
+epoch 3/100, train: loss=0.0604, 11.9m 37.8m/21.0h
+epoch 4/100, train: loss=0.0589, val: psnr=52.7345, 13.8m 51.6m/21.5h
